@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV Presentation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="presentation-app" id="appContainer">
+        <!-- Main Slide Stage (Maximum Screen Space) -->
+        <main class="stage">
+            <div class="slide-wrapper">
+                <img id="slideImage" src="slide (1).jpg" alt="Presentation Slide">
+            </div>
+        </main>
+
+        <!-- Floating Bottom Control Dock -->
+        <div class="control-dock">
+            <div class="slide-indicator" id="slideCounter">1 / 15</div>
+
+            <div class="nav-group">
+                <button id="prevBtn" class="btn nav-btn" title="Previous Slide (Left Arrow)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                    <span>Prev</span>
+                </button>
+
+                <button id="nextBtn" class="btn primary-btn" title="Next Slide (Right Arrow or Space)">
+                    <span>Next</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+
+                       <div class="action-group">
+                <!-- Replace with your first PDF file or link -->
+                <a href="file.pdf" download="First-Presentation.pdf" class="btn download-btn" title="Download First PDF">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>PDF 1</span>
+                </a>
+
+                <!-- Replace with your second PDF file or link -->
+                <a href="file2.pdf" download="Second-Presentation.pdf" class="btn download-btn secondary-download-btn" title="Download Second PDF">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>PDF 2</span>
+                </a>
+
+                <button id="fullscreenBtn" class="btn icon-btn" title="Toggle TV Fullscreen (F)">
+                    <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+                    </svg>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const totalSlides = 15;
+        let currentSlide = 1;
+        let isAnimating = false;
+
+        const slideImage = document.getElementById('slideImage');
+        const slideCounter = document.getElementById('slideCounter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+        // Preload all 15 images so TV transitions are instant with zero lag
+        for (let i = 1; i <= totalSlides; i++) {
+            const img = new Image();
+            img.src = `slide (${i}).jpg`;
+        }
+
+        function changeSlide(newSlide) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            slideImage.classList.add('slide-transition');
+
+            setTimeout(() => {
+                currentSlide = newSlide;
+                slideImage.src = `slide (${currentSlide}).jpg`;
+                slideCounter.textContent = `${currentSlide} / ${totalSlides}`;
+                slideImage.classList.remove('slide-transition');
+                isAnimating = false;
+            }, 180);
+        }
+
+        nextBtn.addEventListener('click', () => {
+            const next = currentSlide < totalSlides ? currentSlide + 1 : 1;
+            changeSlide(next);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            const prev = currentSlide > 1 ? currentSlide - 1 : totalSlides;
+            changeSlide(prev);
+        });
+
+        // True Browser Fullscreen Toggle for TV
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Fullscreen error: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+        // Keyboard Shortcuts (Arrows, Spacebar, and 'F' for Fullscreen)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextBtn.click();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevBtn.click();
+            } else if (e.key.toLowerCase() === 'f') {
+                toggleFullscreen();
+            }
+        });
+    </script>
+
+</body>
+</html>
